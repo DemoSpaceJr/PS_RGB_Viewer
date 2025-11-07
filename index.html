@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PS RGB Viewer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      display: flex;
+      height: 100vh;
+      background: #0d0d0d;
+      color: white;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 220px;
+      background: #151515;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      border-right: 2px solid #222;
+    }
+    .sidebar h2 {
+      text-align: center;
+      color: #00b7ff;
+      margin-bottom: 30px;
+    }
+    .menu button {
+      background: none;
+      border: none;
+      color: #ccc;
+      text-align: left;
+      padding: 10px 0;
+      font-size: 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #222;
+      transition: 0.2s;
+    }
+    .menu button:hover,
+    .menu button.active {
+      color: #00b7ff;
+    }
+    .content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .rgb-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .rgb-panel.active { display: flex; }
+    .slider { width: 250px; margin: 10px 0; }
+    .lightbar {
+      margin-top: 30px;
+      width: 300px;
+      height: 50px;
+      border-radius: 15px;
+      background: rgb(0, 0, 0);
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.8);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .viewer-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .viewer-panel.active { display: flex; }
+    .pad {
+      width: 300px;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 8px rgba(0, 183, 255, 0.5));
+    }
+    .status {
+      margin-top: 10px;
+      color: #aaa;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>PS RGB</h2>
+    <div class="menu">
+      <button id="rgbBtn" class="active">🎨 RGB Controller</button>
+      <button id="viewerBtn">🎮 Gamepad Viewer</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="rgb-panel active" id="rgbPanel">
+      <h1>RGB Controller</h1>
+      <input type="range" id="r" class="slider" min="0" max="255" value="0">
+      <input type="range" id="g" class="slider" min="0" max="255" value="0">
+      <input type="range" id="b" class="slider" min="0" max="255" value="255">
+      <div class="lightbar" id="lightbar"></div>
+    </div>
+
+    <div class="viewer-panel" id="viewerPanel">
+      <h1>Gamepad Viewer</h1>
+      <img src="https://raw.githubusercontent.com/xenondevs/GamepadViewerAssets/main/ps5.png" alt="PS5 Controller" class="pad">
+      <div class="status" id="status">Gamepad: Bağlı değil</div>
+    </div>
+  </div>
+
+  <script>
+    const rgbBtn = document.getElementById('rgbBtn');
+    const viewerBtn = document.getElementById('viewerBtn');
+    const rgbPanel = document.getElementById('rgbPanel');
+    const viewerPanel = document.getElementById('viewerPanel');
+
+    rgbBtn.onclick = () => {
+      rgbBtn.classList.add('active');
+      viewerBtn.classList.remove('active');
+      rgbPanel.classList.add('active');
+      viewerPanel.classList.remove('active');
+    };
+    viewerBtn.onclick = () => {
+      viewerBtn.classList.add('active');
+      rgbBtn.classList.remove('active');
+      viewerPanel.classList.add('active');
+      rgbPanel.classList.remove('active');
+    };
+
+    const r = document.getElementById('r');
+    const g = document.getElementById('g');
+    const b = document.getElementById('b');
+    const lightbar = document.getElementById('lightbar');
+
+    function updateColor() {
+      const color = `rgb(${r.value}, ${g.value}, ${b.value})`;
+      lightbar.style.background = color;
+      lightbar.style.boxShadow = `0 0 30px ${color}`;
+    }
+    r.oninput = g.oninput = b.oninput = updateColor;
+    updateColor();
+
+    const status = document.getElementById('status');
+    let gamepadIndex = null;
+
+    window.addEventListener("gamepadconnected", (e) => {
+      gamepadIndex = e.gamepad.index;
+      status.textContent = `Gamepad bağlı: ${e.gamepad.id}`;
+    });
+
+    window.addEventListener("gamepaddisconnected", (e) => {
+      status.textContent = "Gamepad: Bağlı değil";
+      gamepadIndex = null;
+    });
+  </script>
+</body>
+</html>
